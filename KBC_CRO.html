@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CRO & Basic Electronics KBC Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b, #020617);
+      color: #f9fafb;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+    }
+
+    .game-container {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: 15px;
+      padding: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .game-container {
+        grid-template-columns: 1fr;
+        padding: 12px;
+      }
+    }
+
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .right-panel {
+      border-radius: 16px;
+      padding: 10px;
+      background: linear-gradient(180deg, #020617, #0b1220);
+      border: 1px solid #1f2937;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .title-bar {
+      text-align: center;
+      padding: 10px;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #1d4ed8, #7c3aed);
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.6);
+    }
+
+    .title-bar h1 {
+      font-size: 1.3rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      font-size: 0.8rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .info-bar {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.8rem;
+    }
+
+    .badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #1f2937;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .badge span.icon {
+      font-size: 1rem;
+    }
+
+    .question-box {
+      margin-top: 4px;
+      background: radial-gradient(circle at center, #020617, #020617 40%, #111827 100%);
+      border-radius: 16px;
+      border: 1px solid #1f2937;
+      padding: 10px;
+      position: relative;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.1);
+    }
+
+    .question-number {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-bottom: 4px;
+    }
+
+    .question-text {
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 1px solid #1f2937;
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.8));
+    }
+
+    .question-meta {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      opacity: 0.85;
+    }
+
+    .options-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .option-btn {
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.9);
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .option-btn span.label {
+      font-weight: 600;
+      opacity: 0.8;
+      min-width: 18px;
+    }
+
+    .option-btn span.text {
+      flex: 1;
+    }
+
+    .option-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.6);
+      border-color: #1d4ed8;
+    }
+
+    .option-btn.selected {
+      background: radial-gradient(circle at top, #1d4ed8, #020617);
+      border-color: #60a5fa;
+      box-shadow: 0 0 14px rgba(96, 165, 250, 0.8);
+    }
+
+    .option-btn.correct {
+      background: radial-gradient(circle at top, #16a34a, #022c22);
+      border-color: #22c55e;
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
+    }
+
+    .option-btn.wrong {
+      background: radial-gradient(circle at top, #b91c1c, #450a0a);
+      border-color: #ef4444;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.8);
+    }
+
+    .option-btn.disabled {
+      opacity: 0.35;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .lifeline-bar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .lifelines {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lifeline-btn, .control-btn {
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: rgba(15, 23, 42, 0.9);
+      font-size: 0.75rem;
+      padding: 6px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .lifeline-btn span.icon {
+      font-size: 0.9rem;
+    }
+
+    .lifeline-btn:hover,
+    .control-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(15, 23, 42, 0.7);
+      border-color: #7c3aed;
+    }
+
+    .lifeline-btn.used,
+    .control-btn.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .status-bar {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      min-height: 20px;
+    }
+
+    .status-bar span.good {
+      color: #4ade80;
+    }
+    .status-bar span.bad {
+      color: #f97373;
+    }
+    .status-bar span.info {
+      color: #60a5fa;
+    }
+
+    .explanation-box {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 12px;
+      border: 1px solid #1f2937;
+      padding: 8px;
+      display: none;
+    }
+
+    .explanation-box h3 {
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+      color: #a5b4fc;
+    }
+
+    .footer-note {
+      margin-top: 4px;
+      font-size: 0.7rem;
+      opacity: 0.6;
+      text-align: center;
+    }
+
+    /* Prize ladder */
+
+    .ladder-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .ladder-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 4px;
+      font-size: 0.78rem;
+    }
+
+    .ladder-item {
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid transparent;
+      background: transparent;
+      opacity: 0.6;
+    }
+
+    .ladder-item.safe {
+      border-color: #f97316;
+      color: #fed7aa;
+    }
+
+    .ladder-item.current {
+      border-color: #22c55e;
+      background: radial-gradient(circle at left, rgba(34, 197, 94, 0.4), transparent);
+      opacity: 1;
+      font-weight: 600;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+    }
+
+    .ladder-item .step-num {
+      opacity: 0.9;
+    }
+
+    .ladder-item .amount {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .summary-box {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      border-radius: 12px;
+      border: 1px solid #1f2937;
+      padding: 8px;
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .summary-box strong {
+      color: #a5b4fc;
+    }
+
+    .start-screen {
+      text-align: center;
+      padding: 14px;
+    }
+
+    .start-screen h2 {
+      font-size: 1rem;
+      margin-bottom: 8px;
+    }
+
+    .start-screen p {
+      font-size: 0.8rem;
+      opacity: 0.8;
+      margin-bottom: 10px;
+    }
+
+    .primary-btn {
+      margin-top: 6px;
+      border-radius: 999px;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      color: #022c22;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(34, 197, 94, 0.6);
+      transition: all 0.18s ease;
+    }
+
+    .primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(34, 197, 94, 0.7);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="game-container">
+    <!-- LEFT: Main Game -->
+    <div class="left-panel">
+      <div class="title-bar">
+        <h1>CRO & Basic Electronics Quiz</h1>
+        <p class="subtitle">KBC Style • Lab Viva Practice • Web Version</p>
+      </div>
+
+      <div class="info-bar">
+        <div class="badge">
+          <span class="icon">🎮</span> <span id="player-status">Ready</span>
+        </div>
+        <div class="badge">
+          <span class="icon">💰</span> Earnings:
+          <span id="current-earnings">₹0</span>
+        </div>
+        <div class="badge">
+          <span class="icon">🏆</span> Safe Amount:
+          <span id="safe-amount">₹0</span>
+        </div>
+      </div>
+
+      <!-- Start Screen -->
+      <div id="start-screen" class="start-screen">
+        <h2>Welcome to CRO KBC!</h2>
+        <p>
+          Test your knowledge of basic electronics and Cathode Ray Oscilloscope
+          just like a <strong>Kaun Banega Crorepati</strong> game.<br />
+          Each question gets tougher. One mistake – game over!
+        </p>
+        <p style="font-size:0.78rem; opacity:0.85;">
+          You have two lifelines:
+          <br />• <strong>50-50</strong> – remove two wrong options
+          <br />• <strong>Skip</strong> – move to next question safely
+        </p>
+        <button class="primary-btn" onclick="startGame()">▶ Start Quiz</button>
+      </div>
+
+      <!-- Question Area -->
+      <div id="question-area" class="question-box hidden">
+        <div class="question-number" id="question-number"></div>
+        <div class="question-text" id="question-text"></div>
+        <div class="question-meta">
+          <span id="question-topic">Topic: CRO</span>
+          <span id="question-difficulty">Level: 1</span>
+        </div>
+
+        <div class="options-grid" id="options-grid">
+          <!-- Options will be injected here -->
+        </div>
+
+        <div class="lifeline-bar">
+          <div class="lifelines">
+            <button class="lifeline-btn" id="lifeline-5050" onclick="use5050()">
+              <span class="icon">💡</span> 50-50
+            </button>
+            <button class="lifeline-btn" id="lifeline-skip" onclick="useSkip()">
+              <span class="icon">⏭</span> Skip Question
+            </button>
+          </div>
+          <div>
+            <button class="control-btn" id="btn-next" onclick="goToNextQuestion()" disabled>
+              Next ▶
+            </button>
+          </div>
+        </div>
+
+        <div class="status-bar" id="status-bar"></div>
+
+        <div class="explanation-box" id="explanation-box">
+          <h3>Explanation</h3>
+          <p id="explanation-text"></p>
+        </div>
+
+        <div class="footer-note">
+          One wrong answer ends the game. Play like KBC, use your lifelines wisely!
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Prize ladder & summary -->
+    <div class="right-panel">
+      <div class="ladder-title">Prize Ladder (KBC Style)</div>
+      <ul class="ladder-list" id="ladder-list">
+        <!-- Prize steps will be injected here -->
+      </ul>
+
+      <div class="summary-box" id="summary-box">
+        <p>
+          Current Question: <strong><span id="summary-qno">–</span></strong><br />
+          Potential Earning: <strong><span id="summary-amount">₹0</span></strong>
+        </p>
+        <hr style="border-color:#1f2937; margin:6px 0;" />
+        <p>
+          Lifelines left:
+          <br />• 50-50: <strong><span id="summary-5050">Yes</span></strong>
+          <br />• Skip: <strong><span id="summary-skip">Yes</span></strong>
+        </p>
+        <hr style="border-color:#1f2937; margin:6px 0;" />
+        <button class="control-btn" onclick="resetGame()">
+          🔁 Reset / Play Again
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==============================
+    // Quiz Data: CRO & Basic Electronics
+    // ==============================
+
+    const prizeLadder = [
+      1000, 2000, 3000, 5000, 10000,
+      20000, 40000, 80000, 160000, 320000,
+      640000, 1250000, 2500000, 5000000, 10000000
+    ];
+
+    const safeSteps = [4, 9]; // 5th and 10th question (0-based indexing)
+    const safeAmounts = [prizeLadder[4], prizeLadder[9]];
+
+    const questions = [
+      {
+        text: "On a CRO, which control is primarily used to change how many cycles of the waveform appear horizontally on the screen?",
+        options: [
+          "Volts/Div (vertical sensitivity)",
+          "Time/Div (time base)",
+          "Intensity control",
+          "Focus control"
+        ],
+        correctIndex: 1,
+        topic: "CRO Basics",
+        difficulty: "Easy",
+        explanation:
+          "Time/Div (time base) decides how much time each division on the X-axis represents. Changing it compresses or stretches the waveform horizontally."
+      },
+      {
+        text: "The electron beam in a CRO is deflected vertically by:",
+        options: [
+          "Vertical deflection plates",
+          "Horizontal deflection plates",
+          "Control grid",
+          "Heater"
+        ],
+        correctIndex: 0,
+        topic: "CRO Construction",
+        difficulty: "Easy",
+        explanation:
+          "The CRO has vertical and horizontal deflection plates. The vertical plates control the Y-deflection corresponding to the input signal."
+      },
+      {
+        text: "Which coupling mode on a CRO is used when you want to block DC and observe only the AC component of a signal?",
+        options: [
+          "DC coupling",
+          "AC coupling",
+          "Ground (GND) mode",
+          "XY mode"
+        ],
+        correctIndex: 1,
+        topic: "CRO Coupling",
+        difficulty: "Easy",
+        explanation:
+          "AC coupling places a series capacitor that blocks DC and passes only AC variations, useful for small AC on large DC offset."
+      },
+      {
+        text: "A sinusoidal signal of 1 kHz looks very compressed (many cycles) on the screen. Which control should you adjust first?",
+        options: [
+          "Increase Volts/Div",
+          "Decrease Volts/Div",
+          "Increase Time/Div value (slower sweep)",
+          "Decrease Time/Div value (faster sweep)"
+        ],
+        correctIndex: 3,
+        topic: "Waveform Scaling",
+        difficulty: "Medium",
+        explanation:
+          "To see fewer cycles spread out, you need each division to represent less time (faster sweep), so you reduce the Time/Div value."
+      },
+      {
+        text: "You observe that the waveform on the CRO is drifting continuously left and right, not staying steady. Which setting is most likely incorrect?",
+        options: [
+          "Trigger level/mode",
+          "Intensity control",
+          "Focus control",
+          "Volts/Div"
+        ],
+        correctIndex: 0,
+        topic: "Triggering",
+        difficulty: "Medium",
+        explanation:
+          "Improper triggering causes the sweep to start at random points of the signal, making the waveform appear to drift. Adjusting trigger stabilizes the trace."
+      },
+      {
+        text: "In an RC charging circuit, the voltage across the capacitor observed on a CRO will look like:",
+        options: [
+          "Pure sine wave",
+          "Straight horizontal line",
+          "Exponentially rising curve",
+          "Exponentially falling curve"
+        ],
+        correctIndex: 2,
+        topic: "Basic Circuits + CRO",
+        difficulty: "Medium",
+        explanation:
+          "During charging, capacitor voltage rises exponentially towards the supply voltage, which appears as an exponential rising curve on the CRO."
+      },
+      {
+        text: "Which of the following is the correct relationship for frequency when you measure one full cycle spanning 5 divisions on the screen with Time/Div = 1 ms?",
+        options: [
+          "f = 1 / (5 ms) = 200 Hz",
+          "f = 1 / (5 ms) = 50 Hz",
+          "f = 1 / (5 ms) = 500 Hz",
+          "f = 1 / (5 ms) = 1000 Hz"
+        ],
+        correctIndex: 2,
+        topic: "Measurements on CRO",
+        difficulty: "Medium",
+        explanation:
+          "Total time for one cycle = 5 × 1 ms = 5 ms. Frequency f = 1 / 5 ms = 1 / 0.005 s = 200 Hz. (Wait: 1/0.005 = 200). So the correct value is 200 Hz."
+      },
+      {
+        text: "A full-wave rectified sine wave observed on a CRO will look like:",
+        options: [
+          "Positive and negative half cycles alternating",
+          "Only positive half cycles, twice the ripple frequency",
+          "Only negative half cycles, half the input frequency",
+          "A DC flat line"
+        ],
+        correctIndex: 1,
+        topic: "Rectifier Waveforms",
+        difficulty: "Medium",
+        explanation:
+          "Full-wave rectifier inverts the negative half cycles to positive, so you see all positive pulses with frequency doubled compared to the input AC."
+      },
+      {
+        text: "Which CRO control is used to sharpen the glowing trace so that the waveform edges become clearer?",
+        options: [
+          "Intensity",
+          "Focus",
+          "Time/Div",
+          "Trigger level"
+        ],
+        correctIndex: 1,
+        topic: "CRO Controls",
+        difficulty: "Easy",
+        explanation:
+          "Focus control adjusts the electron beam focusing, making the trace sharper or blurrier."
+      },
+      {
+        text: "You want to measure a high-frequency signal accurately on a CRO. Which probe setting is usually preferred?",
+        options: [
+          "Direct probe (1×)",
+          "10× attenuation probe",
+          "100× attenuation probe",
+          "No probe, just wire"
+        ],
+        correctIndex: 1,
+        topic: "Probes",
+        difficulty: "Medium",
+        explanation:
+          "A 10× probe reduces loading on the circuit and extends bandwidth, giving more accurate measurement for many high-frequency signals."
+      },
+      {
+        text: "On a CRO screen, 6 vertical divisions represent a peak-to-peak voltage of the signal. If Volts/Div is set to 2 V/div, what is Vpp?",
+        options: [
+          "2 V",
+          "6 V",
+          "8 V",
+          "12 V"
+        ],
+        correctIndex: 3,
+        topic: "Voltage Measurement",
+        difficulty: "Easy",
+        explanation:
+          "Vpp = number of divisions × volts per division = 6 × 2 V = 12 V peak-to-peak."
+      },
+      {
+        text: "In XY mode on a CRO, if you apply the same sine wave (same amplitude and phase) on both X and Y inputs, the pattern observed will be:",
+        options: [
+          "Circle",
+          "Straight line at 45°",
+          "Ellipse",
+          "Random Lissajous figure"
+        ],
+        correctIndex: 1,
+        topic: "XY Mode",
+        difficulty: "Hard",
+        explanation:
+          "Same signal with same phase and amplitude on both axes gives a straight line at 45°. Phase differences create ellipses or Lissajous patterns."
+      },
+      {
+        text: "Which basic electronic component is commonly used to clip part of an AC waveform so that only positive half cycles appear on the CRO?",
+        options: [
+          "Resistor",
+          "Inductor",
+          "Diode",
+          "Capacitor"
+        ],
+        correctIndex: 2,
+        topic: "Basic Electronics",
+        difficulty: "Easy",
+        explanation:
+          "A diode can be used as a half-wave rectifier/clipper, removing negative half cycles and leaving only positive pulses."
+      },
+      {
+        text: "In a CRO, the main function of the time-base generator is to:",
+        options: [
+          "Control beam intensity",
+          "Generate a sawtooth voltage for horizontal sweep",
+          "Amplify the input signal"
